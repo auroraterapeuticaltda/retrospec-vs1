@@ -447,6 +447,13 @@ export function ShareStoryCard({
     }
   }, [getPngBlob, name, triggerDownload, showFeedback]);
 
+  const handleClose = useCallback(() => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    onClose();
+  }, [onClose]);
+
   return (
     <AnimatePresence>
       {open && (
@@ -458,8 +465,8 @@ export function ShareStoryCard({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.24 }}
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#12333D]/65 p-3 backdrop-blur-sm pt-safe pb-safe sm:p-6"
-          onClick={onClose}
+          className="fixed inset-0 z-[70] flex items-center justify-center overflow-hidden bg-[#12333D]/68 p-3 backdrop-blur-sm pt-safe pb-safe touch-pan-y sm:p-5"
+          onClick={handleClose}
         >
           <motion.div
             initial={{ opacity: 0, y: 18, scale: 0.97 }}
@@ -467,49 +474,50 @@ export function ShareStoryCard({
             exit={{ opacity: 0, y: 14, scale: 0.97 }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[92svh] w-full max-w-[390px] flex-col overflow-hidden rounded-3xl bg-[#FFFDF6] text-[#184B59] shadow-[0_24px_64px_-16px_rgba(18,51,61,0.45)]"
+            className="relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[380px] flex-col overflow-hidden rounded-3xl bg-[#FFFDF6] text-[#184B59] shadow-[0_24px_64px_-16px_rgba(18,51,61,0.45)] sm:max-h-[90dvh]"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#184B59]/10 px-5 py-3.5">
-              <div>
+            {/* Header pinned at top */}
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#184B59]/10 bg-[#FFFDF6] px-4 py-3 sm:px-5">
+              <div className="min-w-0">
                 <h3 className="font-serif text-[1.05rem] leading-tight text-[#184B59]">
                   Seu cartão 2026
                 </h3>
-                <p className="text-[11px] text-[#3C7382]">
+                <p className="truncate text-[11px] text-[#3C7382]">
                   Formato vertical para Status e Stories
                 </p>
               </div>
               <button
                 type="button"
-                onClick={onClose}
-                aria-label="Fechar"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#184B59]/6 text-[#184B59] transition-colors hover:bg-[#184B59]/12"
+                onClick={handleClose}
+                aria-label="Fechar cartão"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#184B59]/15 bg-[#184B59]/8 text-[#184B59] transition-all hover:bg-[#184B59]/16 active:scale-95 touch-manipulation"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" strokeWidth={2.2} />
               </button>
             </div>
 
-            {/* Body */}
-            <div className="flex flex-1 flex-col items-center gap-3.5 overflow-y-auto px-5 py-4">
-              {/* Live Canvas Preview */}
-              <div className="relative overflow-hidden rounded-2xl shadow-[0_14px_34px_-14px_rgba(24,75,89,0.32)] ring-1 ring-[#184B59]/10">
+            {/* Scrollable Body */}
+            <div className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto overflow-x-hidden overscroll-contain px-4 py-3.5 touch-pan-y sm:px-5 sm:py-4">
+              {/* Live Canvas Preview — locked against accidental pinch/drag */}
+              <div className="relative shrink-0 select-none overflow-hidden rounded-2xl shadow-[0_14px_34px_-14px_rgba(24,75,89,0.32)] ring-1 ring-[#184B59]/10 touch-none">
                 <canvas
                   ref={canvasRef}
                   aria-label="Prévia da imagem Eu fui um raio da Aurora em 2026"
-                  className="block aspect-[9/16] max-h-[44svh] w-auto sm:max-h-[48svh]"
+                  className="pointer-events-none block aspect-[9/16] max-h-[38dvh] max-w-full w-auto sm:max-h-[45dvh]"
                 />
               </div>
 
-              {/* Optional Name Input */}
-              <div className="w-full space-y-2.5">
+              {/* Optional Name Input (16px prevents iOS Safari auto-zoom) */}
+              <div className="w-full shrink-0 space-y-2.5">
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   maxLength={24}
+                  autoComplete="off"
                   placeholder="Seu nome (opcional)"
                   aria-label="Seu nome (opcional)"
-                  className="w-full rounded-xl border border-[#184B59]/16 bg-white px-3.5 py-2.5 text-[13px] text-[#184B59] placeholder:text-[#3C7382]/60 focus:border-[#3C7382] focus:outline-none focus:ring-2 focus:ring-[#9ACCDB]/45"
+                  className="w-full rounded-xl border border-[#184B59]/18 bg-white px-3.5 py-2.5 text-[16px] leading-snug text-[#184B59] placeholder:text-[14px] placeholder:text-[#3C7382]/60 focus:border-[#3C7382] focus:outline-none focus:ring-2 focus:ring-[#9ACCDB]/45"
                 />
 
                 {/* 2 Official Aurora Theme Choices */}
@@ -517,7 +525,7 @@ export function ShareStoryCard({
                   <button
                     type="button"
                     onClick={() => setTheme('sol')}
-                    className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border text-[12px] font-medium transition-all ${
+                    className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-[12px] font-medium transition-all touch-manipulation ${
                       theme === 'sol'
                         ? 'border-[#DCCF4E] bg-[#FCF198]/55 text-[#184B59] shadow-xs'
                         : 'border-[#184B59]/12 bg-white text-[#3C7382] hover:border-[#184B59]/25'
@@ -529,7 +537,7 @@ export function ShareStoryCard({
                   <button
                     type="button"
                     onClick={() => setTheme('ceu')}
-                    className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border text-[12px] font-medium transition-all ${
+                    className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-[12px] font-medium transition-all touch-manipulation ${
                       theme === 'ceu'
                         ? 'border-[#3C7382] bg-[#184B59] text-[#FFFDF4] shadow-xs'
                         : 'border-[#184B59]/12 bg-white text-[#3C7382] hover:border-[#184B59]/25'
@@ -542,20 +550,20 @@ export function ShareStoryCard({
               </div>
 
               {feedback && (
-                <p className="w-full rounded-xl bg-[#CFE3D5]/45 px-3 py-2 text-center text-[11.5px] leading-snug text-[#184B59]">
+                <p className="w-full shrink-0 rounded-xl bg-[#CFE3D5]/45 px-3 py-2 text-center text-[11.5px] leading-snug text-[#184B59]">
                   {feedback}
                 </p>
               )}
             </div>
 
-            {/* Footer Actions */}
-            <div className="border-t border-[#184B59]/10 bg-white/80 px-5 py-3.5">
+            {/* Footer Actions pinned at bottom */}
+            <div className="shrink-0 border-t border-[#184B59]/10 bg-white/95 px-4 py-3 sm:px-5 sm:py-3.5">
               <div className="flex gap-2">
                 <button
                   type="button"
                   disabled={busy}
                   onClick={handleShare}
-                  className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#184B59] px-4 text-[13px] font-medium text-[#FFFDF4] transition-colors hover:bg-[#1E5B6C] disabled:opacity-60"
+                  className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#184B59] px-4 text-[13px] font-medium text-[#FFFDF4] transition-colors hover:bg-[#1E5B6C] active:scale-[0.99] disabled:opacity-60 touch-manipulation"
                 >
                   <Share2 className="h-4 w-4" />
                   <span>{busy ? 'Gerando...' : 'Compartilhar imagem'}</span>
@@ -565,7 +573,7 @@ export function ShareStoryCard({
                   disabled={busy}
                   onClick={handleDownload}
                   aria-label="Baixar imagem"
-                  className="inline-flex min-h-[46px] items-center justify-center rounded-2xl border border-[#184B59]/18 bg-white px-3.5 text-[#184B59] transition-colors hover:bg-[#F0F8FA] disabled:opacity-60"
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-2xl border border-[#184B59]/18 bg-white px-3.5 text-[#184B59] transition-colors hover:bg-[#F0F8FA] active:scale-[0.98] disabled:opacity-60 touch-manipulation"
                 >
                   <Download className="h-4 w-4" />
                 </button>
