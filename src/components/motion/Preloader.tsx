@@ -140,10 +140,10 @@ export function Preloader({
           aria-label="Carregando retrospectiva Aurora Terapêutica 2026"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center px-6"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden px-6"
           style={{
             background:
-              'linear-gradient(165deg, #FFFDF9 0%, #FCEEE6 45%, #F0F4F9 100%)',
+              'radial-gradient(circle at 50% 34%, rgba(252, 241, 152, 0.42) 0%, rgba(252, 241, 152, 0) 48%), radial-gradient(circle at 18% 82%, rgba(154, 204, 219, 0.32) 0%, rgba(154, 204, 219, 0) 52%), radial-gradient(circle at 86% 78%, rgba(207, 227, 213, 0.36) 0%, rgba(207, 227, 213, 0) 50%), linear-gradient(170deg, #FFFDF4 0%, #F2F9FB 55%, #EAF4F7 100%)',
           }}
         >
           <motion.div
@@ -154,29 +154,29 @@ export function Preloader({
           >
             <BrandLogo src={logoSrc} alt={logoAlt} size="lg" className="mb-4" />
 
-            <p className="text-[9.5px] font-medium tracking-[0.24em] text-[#695C54]">
+            <p className="text-[9.5px] font-medium tracking-[0.24em] text-[#3C7382]">
               AURORA TERAPÊUTICA
             </p>
-            <p className="mt-1 font-serif text-3xl font-normal tracking-tight text-[#2C2420] tabular-nums sm:text-4xl">
+            <p className="mt-1 font-serif text-3xl font-normal tracking-tight text-[#184B59] tabular-nums sm:text-4xl">
               2026
             </p>
 
-            {/* Barra de progresso acompanhando carregamento real */}
-            <div className="mt-6 h-[3px] w-44 overflow-hidden rounded-full bg-[#2C2420]/10">
+            {/* Barra de progresso acompanhando carregamento real nas cores oficiais da Aurora */}
+            <div className="mt-6 h-[4px] w-48 overflow-hidden rounded-full bg-[#3C7382]/15">
               <div
                 className="h-full rounded-full transition-all duration-150 ease-out"
                 style={{
                   width: `${progress}%`,
                   background:
-                    'linear-gradient(90deg, #E05A47 0%, #E03F6E 15%, #F1C40F 28%, #9F7AEA 40%, #DF6B79 52%, #2F6F4E 64%, #63A8DD 76%, #6D4C91 88%, #B92F38 100%)',
+                    'linear-gradient(90deg, #F2E462 0%, #DCCF4E 28%, #CFE3D5 52%, #9ACCDB 76%, #3C7382 100%)',
                 }}
               />
             </div>
 
-            <div className="mt-3 flex items-center gap-2 text-[10.5px] text-[#695C54]">
+            <div className="mt-3 flex items-center gap-2 text-[10.5px] text-[#3C7382]">
               <span>{statusLabel}</span>
               <span aria-hidden="true">·</span>
-              <span className="tabular-nums font-medium">{progress}%</span>
+              <span className="tabular-nums font-medium text-[#184B59]">{progress}%</span>
             </div>
           </motion.div>
         </motion.div>

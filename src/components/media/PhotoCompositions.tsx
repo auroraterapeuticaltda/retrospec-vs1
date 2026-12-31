@@ -209,18 +209,13 @@ export function PhotoCompositions({
           </div>
         )}
 
-        {composition === 'spotlight' && photos[0] && (
-          <div className="space-y-3">
-            <div className="mx-auto max-w-[290px] sm:max-w-[330px]">
-              <PhotoPlate photo={photos[0]} palette={palette} onSelect={onSelectPhoto} />
-            </div>
-            {photos.length > 1 && (
-              <div className="grid grid-cols-2 gap-3">
-                {photos.slice(1).map((photo) => (
-                  <PhotoPlate key={photo.id} photo={photo} palette={palette} onSelect={onSelectPhoto} />
-                ))}
+        {composition === 'spotlight' && photos.length > 0 && (
+          <div className="space-y-5">
+            {photos.map((photo) => (
+              <div key={photo.id} className="mx-auto max-w-[320px] sm:max-w-[360px]">
+                <PhotoPlate photo={photo} palette={palette} onSelect={onSelectPhoto} />
               </div>
-            )}
+            ))}
           </div>
         )}
 
