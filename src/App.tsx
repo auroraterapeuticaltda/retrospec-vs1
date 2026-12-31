@@ -13,7 +13,7 @@ import { OpeningStage } from './components/sections/OpeningStage';
 import { CHAPTERS_DATA, CLOSING_DATA, OPENING_DATA } from './data/chapters';
 import type { ChapterConfig, PhotoItem } from './types/retrospective';
 
-const STORAGE_KEY = 'aurora-2026-layout-v16';
+const STORAGE_KEY = 'aurora-2026-layout-v17';
 
 interface SavedLayoutState {
   logoSrc: string;
