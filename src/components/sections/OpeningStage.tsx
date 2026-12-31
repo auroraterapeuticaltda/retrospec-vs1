@@ -13,7 +13,7 @@ export function OpeningStage({ data }: OpeningStageProps) {
   return (
     <section
       id="abertura"
-      className="relative flex min-h-[88svh] flex-col items-center justify-center px-6 pb-20 pt-16 text-center sm:px-8"
+      className="relative flex min-h-[88svh] flex-col items-center justify-center px-4 pb-20 pt-16 text-center sm:px-8"
     >
       <div
         aria-hidden="true"
@@ -24,7 +24,7 @@ export function OpeningStage({ data }: OpeningStageProps) {
         }}
       />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-xs flex-col items-center space-y-8 sm:max-w-sm">
+      <div className="relative z-10 mx-auto flex w-full max-w-[356px] flex-col items-center space-y-8 sm:max-w-md">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -53,7 +53,7 @@ export function OpeningStage({ data }: OpeningStageProps) {
             }}
           />
 
-          <p className="max-w-[30ch] font-serif text-[14.5px] leading-relaxed text-[#1E4F5E] sm:text-[15.5px]">
+          <p className="whitespace-pre-line font-serif text-[13px] leading-[1.6] text-[#1E4F5E] sm:text-[14.5px]">
             {data.tagline}
           </p>
         </motion.div>

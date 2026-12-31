@@ -13,7 +13,7 @@ import { OpeningStage } from './components/sections/OpeningStage';
 import { CHAPTERS_DATA, CLOSING_DATA, OPENING_DATA } from './data/chapters';
 import type { ChapterConfig, PhotoItem } from './types/retrospective';
 
-const STORAGE_KEY = 'aurora-2026-layout-v12';
+const STORAGE_KEY = 'aurora-2026-layout-v13';
 
 interface SavedLayoutState {
   logoSrc: string;
@@ -91,6 +91,13 @@ function loadSavedState(): SavedLayoutState {
 }
 
 export default function App() {
+  const canEdit = useMemo(
+    () =>
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('editar') === '1',
+    [],
+  );
+
   const [selectedPhoto, setSelectedPhoto] = useState<PhotoItem | null>(null);
   const [organizerOpen, setOrganizerOpen] = useState(false);
   const [storageNotice, setStorageNotice] = useState<string | null>(null);
@@ -283,7 +290,7 @@ export default function App() {
 
         <ChapterNavigator
           chapters={chapters}
-          onOpenOrganizer={() => setOrganizerOpen(true)}
+          onOpenOrganizer={canEdit ? () => setOrganizerOpen(true) : undefined}
         />
 
         <main
@@ -328,21 +335,23 @@ export default function App() {
           />
         </main>
 
-        <PhotoOrganizerDrawer
-          open={organizerOpen}
-          onClose={() => setOrganizerOpen(false)}
-          logoSrc={layoutState.logoSrc}
-          onChangeLogo={handleChangeLogo}
-          openingPlates={layoutState.openingPlates}
-          chapters={chapters}
-          onMovePhoto={handleMovePhoto}
-          onReorderPhoto={handleReorderPhoto}
-          onUpdateCaption={handleUpdateCaption}
-          onRemovePhoto={handleRemovePhoto}
-          onAddPhotos={handleAddPhotos}
-          onResetAll={handleResetAll}
-          storageNotice={storageNotice}
-        />
+        {canEdit && (
+          <PhotoOrganizerDrawer
+            open={organizerOpen}
+            onClose={() => setOrganizerOpen(false)}
+            logoSrc={layoutState.logoSrc}
+            onChangeLogo={handleChangeLogo}
+            openingPlates={layoutState.openingPlates}
+            chapters={chapters}
+            onMovePhoto={handleMovePhoto}
+            onReorderPhoto={handleReorderPhoto}
+            onUpdateCaption={handleUpdateCaption}
+            onRemovePhoto={handleRemovePhoto}
+            onAddPhotos={handleAddPhotos}
+            onResetAll={handleResetAll}
+            storageNotice={storageNotice}
+          />
+        )}
 
         <MediaLightbox
           photo={selectedPhoto}

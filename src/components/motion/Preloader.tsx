@@ -10,12 +10,13 @@ interface PreloaderProps {
   onDone?: () => void;
 }
 
-const MIN_DURATION_MS = 2300;
-const MAX_WAIT_MS = 5200;
+const MIN_DURATION_MS = 1400;
+const MAX_WAIT_MS = 3200;
+const PRIORITY_PHOTO_COUNT = 8;
 
 /**
- * Tela de carregamento que realmente prepara fontes, logo e imagens reais
- * configuradas nos capítulos, com progresso contínuo e transição suave.
+ * Tela de carregamento leve que prioriza fontes, logo oficial e as primeiras
+ * fotos para abrir rápido no 4G e em celulares mais simples.
  */
 export function Preloader({
   photos,
@@ -28,15 +29,17 @@ export function Preloader({
   const [statusLabel, setStatusLabel] = useState('Preparando memórias…');
 
   useEffect(() => {
+    if (!visible) return;
     let cancelled = false;
     const startTime = performance.now();
 
+    const priorityPhotos = photos
+      .map((photo) => photo.src)
+      .filter((src): src is string => Boolean(src))
+      .slice(0, PRIORITY_PHOTO_COUNT);
+
     const urls = Array.from(
-      new Set(
-        [logoSrc, ...photos.map((photo) => photo.src)].filter(
-          (src): src is string => Boolean(src),
-        ),
-      ),
+      new Set([logoSrc, ...priorityPhotos].filter((src): src is string => Boolean(src))),
     );
 
     const totalAssets = urls.length + 1; // +1 para fontes web

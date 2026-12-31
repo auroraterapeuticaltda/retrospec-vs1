@@ -13,6 +13,7 @@ interface NavDestination {
   label: string;
   index?: string;
   color: string;
+  count?: number;
 }
 
 /**
@@ -22,6 +23,16 @@ interface NavDestination {
 export function ChapterNavigator({ chapters, onOpenOrganizer }: ChapterNavigatorProps) {
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState('abertura');
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 110);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -31,14 +42,15 @@ export function ChapterNavigator({ chapters, onOpenOrganizer }: ChapterNavigator
   });
 
   const destinations: NavDestination[] = [
-    { id: 'abertura', label: 'Abertura', color: '#D9644A' },
+    { id: 'abertura', label: 'Abertura', color: '#3C7382' },
     ...chapters.map((ch) => ({
       id: ch.id,
       label: ch.title,
       index: ch.indexLabel,
       color: ch.palette.accent,
+      count: ch.photoGroups.reduce((acc, g) => acc + g.photos.length, 0),
     })),
-    { id: 'encerramento', label: 'Encerramento', color: '#74675B' },
+    { id: 'encerramento', label: 'Encerramento', color: '#3C7382' },
   ];
 
   useEffect(() => {
@@ -81,20 +93,39 @@ export function ChapterNavigator({ chapters, onOpenOrganizer }: ChapterNavigator
       />
 
       <div className="fixed bottom-4 right-4 z-40 pb-safe sm:bottom-6 sm:right-6">
-        <button
+        <motion.button
+          layout
           type="button"
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
           aria-label={`Abrir índice dos ${chapters.length} capítulos`}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FFFDF9]/92 px-4 py-2 text-xs font-medium text-[#2B2420] shadow-paper-lifted backdrop-blur-sm transition-transform active:scale-[0.97]"
+          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+          className={`inline-flex items-center rounded-full bg-[#FFFDF9]/92 font-medium text-[#2B2420] shadow-paper-lifted backdrop-blur-sm transition-all active:scale-[0.96] ${
+            isScrolled
+              ? 'h-10 gap-1.5 px-3 text-[11px]'
+              : 'min-h-[44px] gap-2 px-4 py-2 text-xs'
+          }`}
           style={{ border: '1px solid rgba(43, 36, 32, 0.1)' }}
         >
-          <BookOpen className="h-3.5 w-3.5 shrink-0" style={{ color: currentDest.color }} />
-          <span className="max-w-[160px] truncate whitespace-nowrap">
-            {currentDest.index ? `${currentDest.index} · ` : ''}
-            {currentDest.label}
-          </span>
-        </button>
+          <BookOpen
+            className={`shrink-0 transition-all ${
+              isScrolled ? 'h-3.5 w-3.5' : 'h-3.5 w-3.5'
+            }`}
+            style={{ color: currentDest.color }}
+          />
+          {isScrolled ? (
+            currentDest.index ? (
+              <span className="tabular-nums tracking-wide text-[#2B2420]">
+                {currentDest.index}
+              </span>
+            ) : null
+          ) : (
+            <span className="max-w-[160px] truncate whitespace-nowrap">
+              {currentDest.index ? `${currentDest.index} · ` : ''}
+              {currentDest.label}
+            </span>
+          )}
+        </motion.button>
       </div>
 
       <AnimatePresence>
@@ -159,11 +190,15 @@ export function ChapterNavigator({ chapters, onOpenOrganizer }: ChapterNavigator
                             {dest.label}
                           </span>
                         </span>
-                        {isActive && (
+                        {isActive ? (
                           <span className="text-[11px] font-medium" style={{ color: dest.color }}>
                             Atual
                           </span>
-                        )}
+                        ) : typeof dest.count === 'number' && dest.count > 0 ? (
+                          <span className="text-[10.5px] tabular-nums text-[#8A7D73]">
+                            {dest.count}
+                          </span>
+                        ) : null}
                       </button>
                     </li>
                   );

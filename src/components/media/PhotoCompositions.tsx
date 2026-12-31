@@ -33,10 +33,13 @@ function CarouselBlock({
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(true);
+  const [hasSwiped, setHasSwiped] = useState(false);
 
   const syncState = useCallback(() => {
     if (!emblaApi) return;
-    setSelectedIndex(emblaApi.selectedScrollSnap());
+    const nextIdx = emblaApi.selectedScrollSnap();
+    if (nextIdx > 0) setHasSwiped(true);
+    setSelectedIndex(nextIdx);
     setCanPrev(emblaApi.canScrollPrev());
     setCanNext(emblaApi.canScrollNext());
   }, [emblaApi]);
@@ -71,32 +74,43 @@ function CarouselBlock({
         </div>
       </div>
 
-      <div className="mt-3 flex items-center justify-center gap-3">
-        <button
-          type="button"
-          onClick={() => emblaApi?.scrollPrev()}
-          disabled={!canPrev}
-          aria-label="Foto anterior"
-          className="flex h-10 w-10 items-center justify-center rounded-full shadow-paper-soft transition-opacity disabled:opacity-30"
-          style={{ backgroundColor: palette.surface, color: palette.ink }}
-        >
-          <ChevronLeft className="h-3.5 w-3.5" />
-        </button>
+      <div className="mt-3 flex flex-col items-center gap-1.5">
+        <div className="flex items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => emblaApi?.scrollPrev()}
+            disabled={!canPrev}
+            aria-label="Foto anterior"
+            className="flex h-10 w-10 items-center justify-center rounded-full shadow-paper-soft transition-opacity disabled:opacity-30"
+            style={{ backgroundColor: palette.surface, color: palette.ink }}
+          >
+            <ChevronLeft className="h-3.5 w-3.5" />
+          </button>
 
-        <span className="text-[11px] tabular-nums" style={{ color: palette.muted }}>
-          {String(selectedIndex + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}
-        </span>
+          <span className="text-[11px] tabular-nums" style={{ color: palette.muted }}>
+            {String(selectedIndex + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}
+          </span>
 
-        <button
-          type="button"
-          onClick={() => emblaApi?.scrollNext()}
-          disabled={!canNext}
-          aria-label="Próxima foto"
-          className="flex h-10 w-10 items-center justify-center rounded-full shadow-paper-soft transition-opacity disabled:opacity-30"
-          style={{ backgroundColor: palette.surface, color: palette.ink }}
-        >
-          <ChevronRight className="h-3.5 w-3.5" />
-        </button>
+          <button
+            type="button"
+            onClick={() => emblaApi?.scrollNext()}
+            disabled={!canNext}
+            aria-label="Próxima foto"
+            className="flex h-10 w-10 items-center justify-center rounded-full shadow-paper-soft transition-opacity disabled:opacity-30"
+            style={{ backgroundColor: palette.surface, color: palette.ink }}
+          >
+            <ChevronRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        {!hasSwiped && photos.length > 1 && (
+          <p
+            className="text-[10px] tracking-wide opacity-75 transition-opacity"
+            style={{ color: palette.muted }}
+          >
+            Deslize para ver mais →
+          </p>
+        )}
       </div>
     </div>
   );
